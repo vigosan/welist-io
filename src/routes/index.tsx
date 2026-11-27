@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { AppNav } from "@/components/AppNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
-import { button, rise } from "@/components/landing/styles";
+import { button, heading, outline, rise } from "@/components/landing/styles";
 import { Skeleton } from "@/components/Skeleton";
-import { Progress, SectionHeading, SectionKicker } from "@/components/ui";
+import { Progress, SectionKicker } from "@/components/ui";
 import { useCachedSession } from "@/hooks/useCachedSession";
 import { useCreateList, useStats, useUserDirectory } from "@/hooks/useList";
 import { useTranslation } from "@/i18n/service";
@@ -35,7 +35,7 @@ const PREVIEW_FEATURED = {
 };
 
 function useFadeIn() {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -433,7 +433,7 @@ function Hero() {
 
 function StepIcon({ kind }: { kind: "plus" | "share" | "bolt" }) {
   return (
-    <span className="inline-grid h-9 w-9 place-items-center rounded-[10px] border border-black/[0.08] bg-canvas text-ink dark:border-white/[0.08] dark:bg-canvas-dark dark:text-paper">
+    <span className="inline-grid h-9 w-9 place-items-center rounded-lg border border-line bg-desk text-fg">
       <svg
         aria-hidden="true"
         width="15"
@@ -493,47 +493,40 @@ function HowItWorks() {
   ];
 
   return (
-    <section className="border-t border-black/[0.08] px-4 py-20 sm:px-12 dark:border-white/[0.08]">
-      <div ref={ref} className="mx-auto max-w-[1240px]">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <SectionKicker>{t("home.howKicker")}</SectionKicker>
-            <div className="mt-3.5 max-w-[16ch]">
-              <SectionHeading size="lg">{t("home.howHeadline")}</SectionHeading>
-            </div>
-          </div>
-          <Link
-            to="/explore"
-            className="rounded-full border border-black/[0.08] px-3.5 py-2 text-[13px] text-muted no-underline hover:border-ink hover:text-ink transition-colors dark:border-white/[0.08] dark:hover:border-paper dark:hover:text-paper"
-          >
-            {t("home.howDemoCta")}
-          </Link>
+    <article
+      ref={ref}
+      data-testid="how-it-works"
+      className="flex flex-col gap-6"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-3">
+          <SectionKicker>{t("home.howKicker")}</SectionKicker>
+          <h2 className={heading}>{t("home.howHeadline")}</h2>
         </div>
-
-        <div className="grid gap-px overflow-hidden rounded-3xl border border-black/[0.08] bg-black/[0.08] sm:grid-cols-3 dark:border-white/[0.08] dark:bg-white/[0.08]">
-          {steps.map((s, i) => (
-            <div
-              key={s.num}
-              className="flex flex-col gap-4 bg-canvas p-7 transition-colors duration-300 hover:bg-canvas/60 dark:bg-canvas-dark dark:hover:bg-canvas-dark/60"
-              data-testid={`step-${i + 1}`}
-            >
-              <div className="flex items-start justify-between">
-                <span className="font-mono text-[40px] font-medium leading-none tracking-[-0.04em] text-ink/15 dark:text-paper/15">
-                  {s.num}
-                </span>
-                <StepIcon kind={s.icon} />
-              </div>
-              <h3 className="text-[20px] font-semibold leading-tight tracking-[-0.02em] text-ink dark:text-paper">
-                {s.title}
-              </h3>
-              <p className="flex-1 text-[14px] leading-[1.55] text-muted">
-                {s.desc}
-              </p>
-            </div>
-          ))}
-        </div>
+        <Link to="/explore" className={`${outline} px-3.5 py-1.5 text-sm`}>
+          {t("home.howDemoCta")}
+        </Link>
       </div>
-    </section>
+
+      <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+        {steps.map((s, i) => (
+          <div
+            key={s.num}
+            className="flex flex-col gap-4 bg-desk p-6 transition-colors duration-300 hover:bg-ground"
+            data-testid={`step-${i + 1}`}
+          >
+            <div className="flex items-start justify-between">
+              <span className="font-mono text-3xl font-medium leading-none tracking-tight text-fg/15">
+                {s.num}
+              </span>
+              <StepIcon kind={s.icon} />
+            </div>
+            <h3 className="font-medium text-fg">{s.title}</h3>
+            <p className="flex-1 text-sm leading-relaxed">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </article>
   );
 }
 
@@ -605,77 +598,38 @@ function BigCta() {
   ];
 
   return (
-    <section className="px-4 pb-20 sm:px-12">
-      <div ref={ref} className="mx-auto max-w-[1240px]">
-        <div
-          className="relative overflow-hidden rounded-3xl bg-ink px-7 py-12 text-paper sm:px-14 sm:py-16 dark:bg-paper dark:text-canvas-dark"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)",
-            backgroundSize: "22px 22px",
-          }}
+    <section
+      ref={ref}
+      data-testid="closing"
+      className="flex flex-col items-center gap-6 border-t border-line pt-16 text-center"
+    >
+      <SectionKicker>{t("home.finalKicker")}</SectionKicker>
+      <h2 className={heading}>{t("home.finalHeadline")}</h2>
+      <p className="max-w-md text-pretty">{t("home.finalDesc")}</p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={scrollToHero}
+          data-testid="big-cta-primary"
+          className={`${button} px-5 py-2.5`}
         >
-          <div className="grid items-center gap-10 sm:grid-cols-[1.4fr_1fr] sm:gap-16">
-            <div>
-              <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] opacity-70">
-                {t("home.finalKicker")}
-              </p>
-              <h2
-                className="font-bold"
-                style={{
-                  fontSize: "clamp(32px, 4.5vw, 56px)",
-                  letterSpacing: "-0.04em",
-                  lineHeight: 0.98,
-                }}
-              >
-                {t("home.finalHeadline")}
-              </h2>
-              <p className="mt-5 max-w-[380px] text-[15px] opacity-70">
-                {t("home.finalDesc")}
-              </p>
-              <div className="mt-7 flex flex-wrap gap-2.5">
-                <button
-                  type="button"
-                  onClick={scrollToHero}
-                  data-testid="big-cta-primary"
-                  className="inline-flex items-center gap-2 rounded-lg bg-paper px-4 py-2.5 text-[13.5px] font-semibold text-ink transition active:scale-[0.96] hover:bg-white dark:bg-canvas-dark dark:text-paper dark:hover:bg-black"
-                >
-                  {t("home.finalCta")} →
-                </button>
-                <Link
-                  to="/explore"
-                  className="inline-flex items-center gap-2 rounded-lg border border-paper/15 px-4 py-2.5 text-[13.5px] font-medium text-paper no-underline transition hover:border-paper/40 hover:bg-paper/[0.04] dark:border-canvas-dark/15 dark:text-canvas-dark dark:hover:border-canvas-dark/40 dark:hover:bg-canvas-dark/[0.04]"
-                >
-                  {t("home.bigCtaSecondary")}
-                </Link>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-7">
-              {tiles.map((tile) => (
-                <div key={tile.l}>
-                  <div
-                    className="font-mono font-medium tabular-nums"
-                    style={{
-                      fontSize: "clamp(30px, 3.8vw, 46px)",
-                      letterSpacing: "-0.04em",
-                      lineHeight: 1,
-                    }}
-                  >
-                    {tile.n.toLocaleString("es-ES")}
-                  </div>
-                  <div className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.1em] opacity-60">
-                    {tile.l}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-12 border-t border-paper/10 pt-7 dark:border-canvas-dark/10">
-            <ProofAvatars />
-          </div>
-        </div>
+          {t("home.finalCta")} →
+        </button>
+        <Link to="/explore" className={`${outline} px-5 py-2.5`}>
+          {t("home.bigCtaSecondary")}
+        </Link>
       </div>
+      <p className="flex flex-wrap justify-center gap-x-4 font-mono text-xs text-dim">
+        {tiles.map((tile) => (
+          <span key={tile.l}>
+            <span className="font-medium tabular-nums text-fg">
+              {tile.n.toLocaleString("es-ES")}
+            </span>{" "}
+            {tile.l}
+          </span>
+        ))}
+      </p>
+      <ProofAvatars />
     </section>
   );
 }

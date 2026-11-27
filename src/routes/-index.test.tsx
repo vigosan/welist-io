@@ -324,3 +324,56 @@ describe("landing hero", () => {
     }
   });
 });
+
+describe("landing sections", () => {
+  it("keeps all three steps and the demo link in how it works, so the restyle drops nothing", async () => {
+    setupMocks();
+    renderPage();
+    const how = await screen.findByTestId("how-it-works");
+    expect(within(how).getByRole("heading", { level: 2 })).toHaveTextContent(
+      "Tres pasos. Cero fricción."
+    );
+    for (const n of [1, 2, 3])
+      expect(within(how).getByTestId(`step-${n}`)).toBeInTheDocument();
+    expect(within(how).getByRole("link", { name: /demo/i })).toHaveAttribute(
+      "href",
+      "/explore"
+    );
+  });
+
+  it("closes the page with the final call, both actions and the counts, so the bottom still converts", async () => {
+    setupMocks();
+    vi.mocked(useStats).mockReturnValue({
+      data: { lists: 31, users: 9 },
+    } as never);
+    renderPage();
+    const closing = await screen.findByTestId("closing");
+    expect(
+      within(closing).getByRole("heading", { level: 2 })
+    ).toBeInTheDocument();
+    expect(within(closing).getByTestId("big-cta-primary")).toBeInTheDocument();
+    expect(
+      within(closing).getByRole("link", { name: /directo|live/i })
+    ).toHaveAttribute("href", "/explore");
+    expect(closing).toHaveTextContent("31");
+    expect(closing).toHaveTextContent("9");
+  });
+
+  it("sends the closing button back to the name field, so one click starts a list", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      setupMocks();
+      renderPage();
+      const cta = await screen.findByTestId("big-cta-primary");
+      cta.click();
+      expect(window.scrollTo).toHaveBeenCalledWith({
+        top: 0,
+        behavior: "smooth",
+      });
+      vi.advanceTimersByTime(600);
+      expect(screen.getByTestId("list-name-input")).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
