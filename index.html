@@ -18,7 +18,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <script>
-      (()=> {var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}})();
+      (() => {
+        var media = window.matchMedia("(prefers-color-scheme: dark)");
+        function stored() {
+          try { return window.localStorage.getItem("theme"); } catch { return null; }
+        }
+        function applyTheme() {
+          var choice = stored();
+          if (choice !== "light" && choice !== "dark") choice = "system";
+          var root = window.document.documentElement;
+          var theme = choice === "system" ? (media.matches ? "dark" : "light") : choice;
+          root.dataset.choice = choice;
+          root.dataset.theme = theme;
+          root.classList.toggle("dark", theme === "dark");
+        }
+        window.applyTheme = applyTheme;
+        media.addEventListener("change", applyTheme);
+        applyTheme();
+      })();
     </script>
   </head>
   <body>
