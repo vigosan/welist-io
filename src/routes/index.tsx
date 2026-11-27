@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppNav } from "@/components/AppNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
+import { button, rise } from "@/components/landing/styles";
 import { Skeleton } from "@/components/Skeleton";
 import { Progress, SectionHeading, SectionKicker } from "@/components/ui";
 import { useCachedSession } from "@/hooks/useCachedSession";
@@ -55,7 +56,7 @@ function useFadeIn() {
   return ref;
 }
 
-function useHeroScroll(ref: React.RefObject<HTMLElement | null>) {
+function usePreviewScroll(ref: React.RefObject<HTMLElement | null>) {
   const [progress, setProgress] = useState(0);
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -68,10 +69,10 @@ function useHeroScroll(ref: React.RefObject<HTMLElement | null>) {
       raf = 0;
       const el = ref.current;
       if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const distance = rect.height - window.innerHeight;
+      const { top } = el.getBoundingClientRect();
+      const travel = window.innerHeight * 0.8;
       setProgress(
-        distance > 0 ? Math.min(1, Math.max(0, -rect.top / distance)) : 0
+        Math.min(1, Math.max(0, (window.innerHeight - top) / travel))
       );
     };
     const onScroll = () => {
@@ -94,9 +95,9 @@ function HeroBadge() {
   return (
     <span
       data-testid="hero-badge"
-      className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-canvas px-2.5 py-1 text-[12px] text-muted dark:border-white/[0.08] dark:bg-canvas-dark"
+      className="inline-flex items-center gap-2 rounded-full border border-line bg-desk px-2.5 py-1 text-xs text-dim"
     >
-      <span className="rounded-full bg-ink px-2 py-px text-[10px] font-semibold uppercase tracking-[0.04em] text-canvas dark:bg-paper dark:text-canvas-dark">
+      <span className="rounded-full bg-fg px-2 py-px text-[10px] font-semibold uppercase tracking-[0.04em] text-desk">
         {t("home.heroBadgeTag")}
       </span>
       <span>{t("home.heroBadgeText")}</span>
@@ -104,29 +105,24 @@ function HeroBadge() {
   );
 }
 
+const wordDelays = ["delay-0", "delay-40", "delay-80"];
+
 function Headline() {
   const { t } = useTranslation();
   const words = t("home.headline").split(".").filter(Boolean);
   return (
-    <h1
-      className="font-bold text-ink dark:text-paper"
-      style={{
-        fontSize: "clamp(56px, 9vw, 104px)",
-        letterSpacing: "-0.045em",
-        lineHeight: 0.92,
-        textWrap: "balance",
-      }}
-    >
+    <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance text-fg sm:text-5xl">
       {words.map((word, i) => (
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: word order is stable
           key={i}
-          className="block"
-          style={{
-            animation: `rise 0.7s ${0.05 + i * 0.12}s cubic-bezier(0.2, 0.7, 0.25, 1) both`,
-          }}
         >
-          {word.trim()}.
+          {i > 0 && " "}
+          <span
+            className={`${rise} inline-block ${wordDelays[i] ?? "delay-80"}`}
+          >
+            {word.trim()}.
+          </span>
         </span>
       ))}
     </h1>
@@ -154,13 +150,13 @@ function CreateForm() {
     <form
       onSubmit={handleSubmit}
       className={[
-        "flex w-full items-center gap-1.5 rounded-2xl border bg-canvas p-1.5 transition-colors duration-200 dark:bg-canvas-dark",
+        "flex w-full items-center gap-1.5 rounded-xl border bg-desk p-1.5 transition-[border-color,box-shadow] duration-200",
         focused
-          ? "border-ink/30 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.25)] dark:border-paper/30"
-          : "border-black/[0.08] dark:border-white/[0.08]",
+          ? "border-dim shadow-[0_10px_30px_-20px_rgba(0,0,0,0.25)]"
+          : "border-line",
       ].join(" ")}
     >
-      <span aria-hidden="true" className="ml-2 text-muted">
+      <span aria-hidden="true" className="ml-2 text-dim">
         <svg
           aria-hidden="true"
           width="14"
@@ -184,16 +180,16 @@ function CreateForm() {
         placeholder={t("home.listNamePlaceholder")}
         aria-label={t("home.listNameAriaLabel")}
         data-testid="list-name-input"
-        className="flex-1 min-w-0 bg-transparent px-1 py-1.5 text-[14px] text-ink placeholder-muted outline-none focus-visible:outline-none! dark:text-paper"
+        className="min-w-0 flex-1 bg-transparent px-1 py-1.5 text-[15px] text-fg placeholder-dim outline-none focus-visible:outline-none!"
       />
-      <kbd className="hidden sm:inline-block font-mono text-[10px] text-muted border border-black/[0.08] rounded px-1 py-px mr-1 dark:border-white/[0.08]">
+      <kbd className="mr-1 hidden rounded border border-line px-1 py-px font-mono text-[10px] text-dim sm:inline-block">
         ⏎
       </kbd>
       <button
         type="submit"
         disabled={!name.trim() || createList.isPending}
         data-testid="create-list-btn"
-        className="shrink-0 cursor-pointer rounded-xl border-none bg-ink px-4 py-2 text-[12.5px] font-semibold tracking-[0.01em] text-paper transition active:scale-[0.96] hover:bg-black disabled:cursor-not-allowed disabled:opacity-[0.75] dark:bg-paper dark:text-ink dark:hover:bg-white"
+        className={`${button} shrink-0 px-4 py-2 text-sm`}
       >
         {createList.isPending ? "…" : `${t("home.createList")} →`}
       </button>
@@ -209,12 +205,12 @@ function MetaRow() {
     t("home.metaSell"),
   ];
   return (
-    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-muted">
+    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-dim">
       {items.map((label) => (
         <span key={label} className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className="inline-grid h-3.5 w-3.5 place-items-center rounded-full bg-ink text-canvas dark:bg-paper dark:text-canvas-dark"
+            className="inline-grid h-3.5 w-3.5 place-items-center rounded-full bg-fg text-desk"
           >
             <svg
               aria-hidden="true"
@@ -247,18 +243,14 @@ function PreviewRow({ item, idx }: { item: ExploreItem; idx: number }) {
   return (
     <div
       data-testid="preview-row"
-      className={[
-        "flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors duration-150",
-        "hover:bg-black/[0.025] dark:hover:bg-white/[0.03]",
-      ].join(" ")}
+      data-done={item.done}
+      className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors duration-150 hover:bg-ground"
     >
       <span
         aria-hidden="true"
         className={[
           "inline-grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-          item.done
-            ? "bg-ink border-ink dark:bg-paper dark:border-paper"
-            : "border-black/15 bg-canvas dark:border-white/20 dark:bg-canvas-dark",
+          item.done ? "border-fg bg-fg" : "border-line bg-desk",
         ].join(" ")}
       >
         <svg
@@ -271,7 +263,7 @@ function PreviewRow({ item, idx }: { item: ExploreItem; idx: number }) {
           strokeWidth="3.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-canvas dark:text-canvas-dark transition-[opacity,transform,filter] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+          className="text-desk transition-[opacity,transform,filter] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
           style={{
             opacity: item.done ? 1 : 0,
             transform: item.done ? "scale(1)" : "scale(0.4)",
@@ -283,10 +275,10 @@ function PreviewRow({ item, idx }: { item: ExploreItem; idx: number }) {
       </span>
       <span
         className={[
-          "flex-1 text-[14px] leading-tight tracking-[-0.005em] transition-[color,text-decoration-color] duration-500",
+          "flex-1 text-left text-[15px] leading-tight transition-[color,text-decoration-color] duration-500",
           item.done
-            ? "text-muted line-through decoration-muted"
-            : "text-ink decoration-transparent dark:text-paper",
+            ? "text-dim line-through decoration-dim"
+            : "text-fg decoration-transparent",
         ].join(" ")}
       >
         {item.text}
@@ -294,7 +286,7 @@ function PreviewRow({ item, idx }: { item: ExploreItem; idx: number }) {
       {idx < 3 && (
         <span
           aria-hidden="true"
-          className="inline-grid h-[22px] w-[22px] place-items-center rounded-full bg-ink font-mono text-[10px] font-medium text-canvas dark:bg-paper dark:text-canvas-dark"
+          className="inline-grid h-[22px] w-[22px] place-items-center rounded-full bg-fg font-mono text-[10px] font-medium text-desk"
         >
           {String.fromCharCode(67 + idx)}
         </span>
@@ -303,14 +295,10 @@ function PreviewRow({ item, idx }: { item: ExploreItem; idx: number }) {
   );
 }
 
-function ProductPreview({
-  progress,
-  reduced,
-}: {
-  progress: number;
-  reduced: boolean;
-}) {
+function ProductPreview() {
   const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  const { progress, reduced } = usePreviewScroll(ref);
   const featured = PREVIEW_FEATURED;
   const total = featured.items.length;
   const [order] = useState(() => shuffledOrder(total));
@@ -328,40 +316,32 @@ function ProductPreview({
   const slug = featured.slug;
 
   return (
-    <div className="relative" data-testid="product-preview">
-      <div
-        className="rounded-3xl border border-black/[0.08] bg-canvas shadow-[0_30px_60px_-30px_rgba(0,0,0,0.18),0_60px_100px_-50px_rgba(0,0,0,0.12)] dark:border-white/[0.08] dark:bg-canvas-dark"
-        style={{
-          transform: "perspective(2000px) rotateY(-3deg) rotateX(2deg)",
-        }}
-      >
-        {/* browser bar */}
-        <div className="flex items-center gap-2 border-b border-black/[0.06] px-3.5 py-3 dark:border-white/[0.06]">
-          <span className="h-2.5 w-2.5 rounded-full bg-black/10 dark:bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-black/10 dark:bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-black/10 dark:bg-white/15" />
-          <span className="ml-2 flex flex-1 items-center gap-1.5 rounded-md bg-black/[0.04] px-3 py-1.5 font-mono text-[11px] text-muted dark:bg-white/[0.04]">
+    <div ref={ref} className="relative" data-testid="product-preview">
+      <div className="scroll-straighten overflow-hidden rounded-xl border border-line bg-desk shadow-2xl shadow-black/15">
+        <div className="flex items-center gap-2 border-b border-line bg-ground px-3.5 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-line" />
+          <span className="h-2.5 w-2.5 rounded-full bg-line" />
+          <span className="h-2.5 w-2.5 rounded-full bg-line" />
+          <span className="ml-2 flex min-w-0 flex-1 items-center gap-1.5 truncate rounded-md bg-bar px-3 py-1 font-mono text-[11px] text-dim">
             <span
               aria-hidden="true"
-              className="inline-block h-2 w-2 rounded-full border border-muted"
+              className="inline-block h-2 w-2 shrink-0 rounded-full border border-dim"
             />
             welist.io/
-            <strong className="font-medium text-ink dark:text-paper">
-              {slug}
-            </strong>
+            <strong className="truncate font-medium text-fg">{slug}</strong>
           </span>
         </div>
 
         <div className="px-5 py-5 sm:px-6 sm:py-6">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+            <div className="min-w-0 text-left">
               <h3
-                className="truncate text-[18px] font-semibold leading-tight tracking-[-0.02em] text-ink dark:text-paper"
+                className="truncate text-lg font-semibold leading-tight tracking-tight text-fg"
                 data-testid="preview-title"
               >
                 {featured.name}
               </h3>
-              <p className="mt-0.5 text-[12.5px] text-muted">
+              <p className="mt-0.5 text-sm text-dim">
                 {t("home.previewItems", { count: total })}
                 {` · ${t("home.previewChallengers", { count: featured.participantCount })}`}
               </p>
@@ -370,7 +350,7 @@ function ProductPreview({
               <button
                 type="button"
                 aria-label="Share"
-                className="inline-grid h-7 w-7 cursor-pointer place-items-center rounded-md border border-black/[0.08] bg-canvas text-muted hover:border-black/20 hover:text-ink transition dark:border-white/[0.08] dark:bg-canvas-dark dark:hover:border-white/20 dark:hover:text-paper"
+                className="inline-grid h-7 w-7 cursor-pointer place-items-center rounded-md border border-line bg-desk text-dim transition hover:border-dim hover:text-fg"
               >
                 <svg
                   aria-hidden="true"
@@ -392,14 +372,12 @@ function ProductPreview({
             </div>
           </div>
 
-          {/* progress */}
           <Progress value={pct} className="mt-4 h-1.5" />
-          <div className="mt-2 flex justify-between font-mono text-[11px] text-muted">
+          <div className="mt-2 flex justify-between font-mono text-[11px] text-dim">
             <span>{t("home.previewCompletedShort", { done, total })}</span>
-            <span className="font-medium text-ink dark:text-paper">{pct}%</span>
+            <span className="font-medium text-fg">{pct}%</span>
           </div>
 
-          {/* items */}
           <div className="mt-5 flex flex-col gap-1">
             {items.slice(0, 5).map((item, idx) => (
               <PreviewRow key={item.id} item={item} idx={idx} />
@@ -408,16 +386,16 @@ function ProductPreview({
         </div>
       </div>
 
-      {/* float card */}
       {featured.participantCount > 0 ? (
         <div
-          className="absolute -bottom-6 -right-2 sm:right-0 flex items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-paper shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] dark:bg-paper dark:text-canvas-dark"
+          data-testid="preview-float"
+          className="absolute -bottom-5 right-3 flex items-center gap-3 rounded-xl bg-fg px-4 py-3 text-desk shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] sm:right-6"
           style={{ animation: "float-y 4s ease-in-out infinite" }}
         >
           <span className="font-mono text-[20px] font-medium tracking-[-0.02em]">
             +{featured.participantCount}
           </span>
-          <span className="text-[12px] leading-tight">
+          <span className="text-xs leading-tight">
             {t("home.previewFloatTook")}
           </span>
         </div>
@@ -426,84 +404,28 @@ function ProductPreview({
   );
 }
 
-function HeroBackdrop() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-    >
-      <div
-        className="absolute inset-0 opacity-[0.55] dark:opacity-[0.45]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-ink) 10%, transparent) 1px, transparent 0)",
-          backgroundSize: "28px 28px",
-          maskImage:
-            "radial-gradient(ellipse 70% 60% at 30% 35%, black 30%, transparent 75%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 70% 60% at 30% 35%, black 30%, transparent 75%)",
-          animation: "hero-drift 28s ease-in-out infinite",
-        }}
-      />
-      <div
-        className="absolute inset-0 hidden dark:block dark:opacity-[0.45]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-paper) 12%, transparent) 1px, transparent 0)",
-          backgroundSize: "28px 28px",
-          maskImage:
-            "radial-gradient(ellipse 70% 60% at 30% 35%, black 30%, transparent 75%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 70% 60% at 30% 35%, black 30%, transparent 75%)",
-          animation: "hero-drift 28s ease-in-out infinite",
-        }}
-      />
-    </div>
-  );
-}
-
 function Hero() {
   const { t } = useTranslation();
-  const ref = useRef<HTMLElement>(null);
-  const { progress, reduced } = useHeroScroll(ref);
-  const pinned = !reduced;
   return (
-    <section
-      ref={ref}
-      className={`relative${pinned ? " lg:min-h-[180vh]" : ""}`}
-    >
+    <section className="flex flex-col items-center gap-6 text-center lg:pt-4">
+      <div className={rise}>
+        <HeroBadge />
+      </div>
+      <Headline />
+      <p className={`${rise} max-w-xl text-lg text-pretty delay-110`}>
+        {t("home.tagline")}
+      </p>
       <div
-        className={`px-4 pt-16 pb-16 sm:px-12 sm:pt-24 sm:pb-20${
-          pinned
-            ? " lg:sticky lg:top-0 lg:flex lg:min-h-dvh lg:items-center lg:py-0"
-            : ""
-        }`}
+        className={`${rise} flex w-full max-w-lg flex-col items-center gap-4 delay-150`}
       >
-        <HeroBackdrop />
-        <div className="mx-auto grid w-full max-w-[1240px] items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-          <div>
-            <div className="mb-7">
-              <HeroBadge />
-            </div>
-            <Headline />
-            <p
-              className="mt-7 text-muted"
-              style={{ fontSize: 17, maxWidth: 460, lineHeight: 1.55 }}
-            >
-              {t("home.tagline")}
-            </p>
-            <div className="mt-8 max-w-[520px]">
-              <CreateForm />
-            </div>
-            <MetaRow />
-            <div className="mt-8">
-              <ProofAvatars />
-            </div>
-          </div>
-          <div className="hidden lg:block">
-            <ProductPreview progress={progress} reduced={reduced} />
-          </div>
-        </div>
+        <CreateForm />
+        <MetaRow />
+      </div>
+      <div className={`${rise} delay-180`}>
+        <ProofAvatars />
+      </div>
+      <div className={`${rise} mt-6 self-stretch delay-210`}>
+        <ProductPreview />
       </div>
     </section>
   );
@@ -626,14 +548,14 @@ function ProofAvatars() {
     return (
       <div
         data-testid="proof-avatars-skeleton"
-        className="flex items-center gap-5"
+        className="flex items-center justify-center gap-5"
       >
         <div className="flex -space-x-2.5">
           {["a", "b", "c", "d", "e"].map((k) => (
             <Skeleton
               key={k}
               variant="circle"
-              className="h-9 w-9 outline outline-2 outline-canvas dark:outline-canvas-dark"
+              className="h-9 w-9 outline outline-2 outline-desk"
             />
           ))}
         </div>
@@ -643,7 +565,7 @@ function ProofAvatars() {
   }
   if (users.length === 0) return null;
   return (
-    <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-center gap-3 sm:flex-row">
       <div className="flex -space-x-2.5">
         {users.map((u) => (
           <img
@@ -651,11 +573,11 @@ function ProofAvatars() {
             src={u.image ?? ""}
             alt={u.name ?? ""}
             title={u.name ?? ""}
-            className="h-9 w-9 rounded-full object-cover outline outline-2 outline-canvas dark:outline-canvas-dark"
+            className="h-9 w-9 rounded-full object-cover outline outline-2 outline-desk"
           />
         ))}
       </div>
-      <p className="text-[13.5px] text-muted">
+      <p className="text-sm text-dim">
         {t("home.proofCaption", { count: total > 9 ? `${total}+` : total })}
       </p>
     </div>
@@ -766,21 +688,14 @@ function HomePage() {
       data-testid="landing"
       className="flex min-h-dvh flex-col bg-desk text-body antialiased"
     >
-      {session?.user ? (
-        <AppNav />
-      ) : (
-        <div className="mx-auto w-full max-w-3xl px-6 pt-12 lg:pt-16">
-          <LandingHeader />
-        </div>
-      )}
-
-      <main className="flex-1 flex flex-col">
-        <Hero />
-        <HowItWorks />
-        <BigCta />
-      </main>
-
-      <div className="mx-auto w-full max-w-3xl px-6 pb-12 lg:pb-16">
+      {session?.user && <AppNav />}
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12 lg:gap-16 lg:py-16">
+        {!session?.user && <LandingHeader />}
+        <main className="flex flex-1 flex-col gap-20 lg:gap-28">
+          <Hero />
+          <HowItWorks />
+          <BigCta />
+        </main>
         <LandingFooter />
       </div>
     </div>

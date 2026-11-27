@@ -4,7 +4,7 @@ export const quiet =
 export const base =
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,opacity,transform] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed";
 
-export const button = `${base} bg-fg text-desk hover:opacity-85 disabled:opacity-60`;
+export const button = `${base} bg-fg text-desk hover:opacity-85 disabled:opacity-75`;
 
 export const outline = `${base} border border-line text-fg hover:border-dim`;
 

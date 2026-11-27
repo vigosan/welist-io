@@ -264,3 +264,63 @@ describe("landing frame", () => {
     expect(css).toMatch(/--font-sans:\s*"Space Grotesk"/);
   });
 });
+
+describe("landing hero", () => {
+  it("puts the list card right after the create action, so the product is seen just below the promise", async () => {
+    setupMocks();
+    renderPage();
+    const preview = await screen.findByTestId("product-preview");
+    const create = screen.getByTestId("create-list-btn");
+    expect(
+      create.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(within(preview).getByTestId("preview-float")).toHaveTextContent(
+      "+3"
+    );
+  });
+
+  it("keeps the list card inside the page column on every screen size, so phones see the product too and it lines up with the header", async () => {
+    setupMocks();
+    renderPage();
+    let node: HTMLElement | null = await screen.findByTestId("product-preview");
+    while (node && node.dataset.testid !== "landing") {
+      expect(node.className).not.toMatch(/(^|\s)(hidden|-mx-\S+)(\s|$)/);
+      node = node.parentElement;
+    }
+  });
+
+  it("ticks the card's items as it scrolls up through the window, so the list feels alive without a tall pinned section", async () => {
+    setupMocks();
+    let top = window.innerHeight;
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      if ((this as HTMLElement).dataset?.testid === "product-preview")
+        return {
+          top,
+          bottom: top + 400,
+          height: 400,
+          left: 0,
+          right: 0,
+          width: 0,
+          x: 0,
+          y: top,
+          toJSON: () => ({}),
+        } as DOMRect;
+      return original.call(this);
+    };
+    try {
+      renderPage();
+      await screen.findByTestId("product-preview");
+      const done = () =>
+        screen
+          .getAllByTestId("preview-row")
+          .filter((row) => row.dataset.done === "true").length;
+      await waitFor(() => expect(done()).toBe(0));
+      top = 0;
+      window.dispatchEvent(new Event("scroll"));
+      await waitFor(() => expect(done()).toBe(5));
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+});
