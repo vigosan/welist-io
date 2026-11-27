@@ -31,11 +31,13 @@ export function LandingFooter() {
           </a>
         </span>
       </div>
-      <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-dim">
-        <span>{t("home.footBrandTagline")}</span>
-        <span className="font-mono">{t("home.footMadeIn", { year })}</span>
-        <span className="font-mono">{t("home.footVersion")}</span>
-      </p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-dim">
+        <p>{t("home.footBrandTagline")}</p>
+        <p className="flex gap-x-4 font-mono">
+          <span>{t("home.footMadeIn", { year })}</span>
+          <span>{t("home.footVersion")}</span>
+        </p>
+      </div>
     </footer>
   );
 }
