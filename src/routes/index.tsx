@@ -1,9 +1,13 @@
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { AppFooter } from "@/components/AppFooter";
 import { AppNav } from "@/components/AppNav";
+import { LandingFooter } from "@/components/landing/LandingFooter";
+import { LandingHeader } from "@/components/landing/LandingHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { Progress, SectionHeading, SectionKicker } from "@/components/ui";
+import { useCachedSession } from "@/hooks/useCachedSession";
 import { useCreateList, useStats, useUserDirectory } from "@/hooks/useList";
 import { useTranslation } from "@/i18n/service";
 import {
@@ -755,9 +759,20 @@ function BigCta() {
 }
 
 function HomePage() {
+  const { data: session } = useCachedSession();
   return (
-    <div className="min-h-dvh bg-canvas text-ink flex flex-col dark:bg-canvas-dark dark:text-paper">
-      <AppNav />
+    <div
+      data-landing
+      data-testid="landing"
+      className="flex min-h-dvh flex-col bg-desk text-body antialiased"
+    >
+      {session?.user ? (
+        <AppNav />
+      ) : (
+        <div className="mx-auto w-full max-w-3xl px-6 pt-12 lg:pt-16">
+          <LandingHeader />
+        </div>
+      )}
 
       <main className="flex-1 flex flex-col">
         <Hero />
@@ -765,7 +780,9 @@ function HomePage() {
         <BigCta />
       </main>
 
-      <AppFooter />
+      <div className="mx-auto w-full max-w-3xl px-6 pb-12 lg:pb-16">
+        <LandingFooter />
+      </div>
     </div>
   );
 }

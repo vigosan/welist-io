@@ -8,6 +8,10 @@ const es = {
     switchToDark: "Cambiar a modo oscuro",
     switchLanguage: "Cambiar idioma",
     toggleMenu: "Abrir o cerrar menú",
+    themeSystem: "Tema: sistema",
+    themeLight: "Tema: claro",
+    themeDark: "Tema: oscuro",
+    otherLanguage: "English",
   },
   home: {
     badge: "Listas colaborativas → v2.0",
@@ -134,6 +138,7 @@ const es = {
     footLinkPrivacy: "Privacidad",
     footLinkTerms: "Términos",
     footVersion: "v2.0 · beta",
+    footBy: "Hecho por",
   },
   list: {
     back: "← Mis listas",

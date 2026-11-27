@@ -23,6 +23,35 @@
   --color-paper: #f5f5f7;
   --color-muted: #86868b;
   --color-muted-dark: #6b6b67;
+  --color-desk: #ffffff;
+  --color-ground: #fafafa;
+  --color-bar: #f5f5f5;
+  --color-line: #e5e5e5;
+  --color-fg: #171717;
+  --color-body: #525252;
+  --color-dim: #737373;
+  --color-accent: #1d1d1f;
+}
+
+[data-theme="dark"] {
+  --color-desk: #0a0a0a;
+  --color-ground: #141414;
+  --color-bar: #1c1c1c;
+  --color-line: #262626;
+  --color-fg: #fafafa;
+  --color-body: #a3a3a3;
+  --color-dim: #8a8a8a;
+  --color-accent: #f5f5f7;
+}
+
+[data-landing] {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  font-family: var(--font-sans);
+}
+
+[data-theme="dark"] [data-landing] {
+  color-scheme: dark;
 }
 
 @keyframes fadeInUp {

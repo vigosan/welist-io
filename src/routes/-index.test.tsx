@@ -1,15 +1,21 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "@/i18n";
 import { routeTree } from "@/routeTree.gen";
 
 vi.mock("@/hooks/useList");
+vi.mock("@/components/NotificationBell", () => ({
+  NotificationBell: () => null,
+}));
 vi.mock("@hono/auth-js/react", () => ({
   useSession: vi.fn(),
 }));
@@ -70,7 +76,20 @@ function setupMocks(mutateFn = vi.fn()) {
   } as never);
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  i18n.changeLanguage("es");
+});
+
+function runThemeScript() {
+  const html = readFileSync(
+    path.resolve(__dirname, "../../index.html"),
+    "utf8"
+  );
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+  new Function(script)();
+}
 
 describe("HomePage", () => {
   it("renders the name input and create button", async () => {
@@ -126,5 +145,122 @@ describe("HomePage", () => {
     await userEvent.type(screen.getByTestId("list-name-input"), "   ");
     await userEvent.click(screen.getByTestId("create-list-btn"));
     expect(mutateFn).not.toHaveBeenCalled();
+  });
+});
+
+describe("landing frame", () => {
+  it("shows the family header with the public navigation and sign in, so a visitor can reach everything without an account", async () => {
+    setupMocks();
+    renderPage();
+    const header = await screen.findByTestId("landing-header");
+    expect(within(header).getByTestId("landing-nav-explore")).toHaveAttribute(
+      "href",
+      "/explore"
+    );
+    expect(within(header).getByTestId("landing-nav-users")).toHaveAttribute(
+      "href",
+      "/users"
+    );
+    expect(within(header).getByTestId("landing-nav-help")).toHaveAttribute(
+      "href",
+      "/help"
+    );
+    expect(within(header).getByTestId("sign-in-btn")).toHaveAttribute(
+      "href",
+      "/login"
+    );
+    expect(screen.queryByTestId("nav-burger")).not.toBeInTheDocument();
+  });
+
+  it("keeps the app navigation for signed-in people, so their lists, feed and account menu stay one click away", async () => {
+    setupMocks();
+    vi.mocked(useSession).mockReturnValue({
+      data: { user: { id: "u1", name: "Ana" } },
+      status: "authenticated",
+      update: vi.fn(),
+    } as never);
+    renderPage();
+    expect(await screen.findByTestId("nav-my-lists")).toBeInTheDocument();
+    expect(screen.queryByTestId("landing-header")).not.toBeInTheDocument();
+  });
+
+  it("opens the public navigation from a menu button on small screens, where the links do not fit in the header", async () => {
+    setupMocks();
+    renderPage();
+    await userEvent.click(await screen.findByTestId("landing-burger"));
+    const menu = await screen.findByTestId("landing-mobile-menu");
+    expect(within(menu).getByText("Explorar")).toHaveAttribute(
+      "href",
+      "/explore"
+    );
+    expect(within(menu).getByText("Iniciar sesión")).toHaveAttribute(
+      "href",
+      "/login"
+    );
+  });
+
+  it("cycles the theme between system, light and dark and applies it at once, so the choice is visible without a reload", async () => {
+    runThemeScript();
+    setupMocks();
+    renderPage();
+    const toggle = await screen.findByTestId("theme-toggle");
+    expect(toggle).toHaveAccessibleName("Tema: sistema");
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAccessibleName("Tema: claro");
+    expect(localStorage.getItem("theme")).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAccessibleName("Tema: oscuro");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAccessibleName("Tema: sistema");
+    expect(localStorage.getItem("theme")).toBe("system");
+  });
+
+  it("switches the language in place and names the other language, so a visitor who reads English finds the way out", async () => {
+    setupMocks();
+    renderPage();
+    const lang = await screen.findByTestId("lang-switcher");
+    expect(lang).toHaveTextContent("English");
+    await userEvent.click(lang);
+    expect(localStorage.getItem("lang")).toBe("en");
+    await waitFor(() =>
+      expect(screen.getByTestId("lang-switcher")).toHaveTextContent("Español")
+    );
+    expect(screen.getByTestId("create-list-btn")).toHaveTextContent(
+      "Create list"
+    );
+  });
+
+  it("credits the author in the footer next to the legal links, as every site in the family does", async () => {
+    setupMocks();
+    renderPage();
+    const footer = await screen.findByTestId("landing-footer");
+    expect(
+      within(footer).getByRole("link", { name: "Vicent Gozalbes" })
+    ).toHaveAttribute("href", "https://vicent.io");
+    expect(footer).toHaveTextContent("Hecho por");
+    expect(within(footer).getByText("Privacidad")).toHaveAttribute(
+      "href",
+      "/privacy"
+    );
+    expect(within(footer).getByText("Términos")).toHaveAttribute(
+      "href",
+      "/terms"
+    );
+  });
+
+  it("sets the landing apart in its own font scope, so the app screens keep Space Grotesk", async () => {
+    setupMocks();
+    renderPage();
+    expect(await screen.findByTestId("landing")).toHaveAttribute(
+      "data-landing"
+    );
+    const css = readFileSync(path.resolve(__dirname, "../index.css"), "utf8");
+    expect(css).toMatch(
+      /\[data-landing\]\s*\{[^}]*--font-sans:\s*"Geist Variable"/
+    );
+    expect(css).toMatch(/--font-sans:\s*"Space Grotesk"/);
   });
 });

@@ -10,6 +10,10 @@ const en: Translations = {
     switchToDark: "Switch to dark mode",
     switchLanguage: "Switch language",
     toggleMenu: "Toggle menu",
+    themeSystem: "Theme: system",
+    themeLight: "Theme: light",
+    themeDark: "Theme: dark",
+    otherLanguage: "Español",
   },
   home: {
     badge: "Collaborative lists → v2.0",
@@ -136,6 +140,7 @@ const en: Translations = {
     footLinkPrivacy: "Privacy",
     footLinkTerms: "Terms",
     footVersion: "v2.0 · beta",
+    footBy: "Made by",
   },
   list: {
     back: "← My lists",
