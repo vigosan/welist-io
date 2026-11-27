@@ -332,7 +332,7 @@ function ProductPreview() {
           </span>
         </div>
 
-        <div className="px-5 py-5 sm:px-6 sm:py-6">
+        <div className="px-5 pt-5 pb-10 sm:px-6 sm:py-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 text-left">
               <h3
