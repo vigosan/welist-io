@@ -88,13 +88,15 @@ export function LandingHeader() {
           <ThemeToggle />
           <LangSwitch />
         </div>
-        <Link
-          to="/login"
-          data-testid="sign-in-btn"
-          className={`${outline} hidden px-3.5 py-1.5 sm:inline-flex`}
-        >
-          {t("user.signIn")}
-        </Link>
+        <span className="hidden sm:contents">
+          <Link
+            to="/login"
+            data-testid="sign-in-btn"
+            className={`${outline} px-3.5 py-1.5`}
+          >
+            {t("user.signIn")}
+          </Link>
+        </span>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
