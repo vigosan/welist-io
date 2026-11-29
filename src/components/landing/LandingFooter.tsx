@@ -4,7 +4,6 @@ import { quiet } from "./styles";
 
 export function LandingFooter() {
   const { t } = useTranslation();
-  const year = new Date().getFullYear();
   const links = [
     { to: "/lists", label: t("nav.myLists") },
     { to: "/explore", label: t("nav.explore") },
@@ -15,10 +14,7 @@ export function LandingFooter() {
     { to: "/stats", label: t("siteStats.nav") },
   ];
   return (
-    <footer
-      data-testid="landing-footer"
-      className="flex flex-col gap-4 text-sm"
-    >
+    <footer data-testid="landing-footer" className="text-sm">
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         {links.map((link) => (
           <Link key={link.to} to={link.to} className={quiet}>
@@ -34,13 +30,6 @@ export function LandingFooter() {
             Vicent Gozalbes
           </a>
         </span>
-      </div>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-dim">
-        <p>{t("home.footBrandTagline")}</p>
-        <p className="flex gap-x-4 font-mono">
-          <span>{t("home.footMadeIn", { year })}</span>
-          <span>{t("home.footVersion")}</span>
-        </p>
       </div>
     </footer>
   );

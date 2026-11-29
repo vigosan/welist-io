@@ -250,7 +250,7 @@ describe("landing frame", () => {
     ).toBeTruthy();
   });
 
-  it("credits the author as 'by Vicent Gozalbes' in English, matching the family footer word for word", async () => {
+  it("credits the author as 'Made by Vicent Gozalbes' in English, matching the family footer word for word", async () => {
     i18n.changeLanguage("en");
     setupMocks();
     renderPage();
@@ -258,7 +258,7 @@ describe("landing frame", () => {
     expect(
       within(footer).getByRole("link", { name: "Vicent Gozalbes" })
         .parentElement
-    ).toHaveTextContent(/^by Vicent Gozalbes$/);
+    ).toHaveTextContent(/^Made by Vicent Gozalbes$/);
   });
 
   it("credits the author in the footer next to the legal links, as every site in the family does", async () => {
@@ -271,7 +271,7 @@ describe("landing frame", () => {
     expect(
       within(footer).getByRole("link", { name: "Vicent Gozalbes" })
         .parentElement
-    ).toHaveTextContent(/^por Vicent Gozalbes$/);
+    ).toHaveTextContent(/^Hecho por Vicent Gozalbes$/);
     expect(within(footer).getByText("Privacidad")).toHaveAttribute(
       "href",
       "/privacy"
@@ -280,6 +280,14 @@ describe("landing frame", () => {
       "href",
       "/terms"
     );
+  });
+
+  it("ends the footer with only the family row, so every product site closes exactly the same way", async () => {
+    setupMocks();
+    renderPage();
+    const footer = await screen.findByTestId("landing-footer");
+    expect(within(footer).queryByText(/Xàtiva/)).toBeNull();
+    expect(within(footer).queryByText(/v2\.0/)).toBeNull();
   });
 
   it("sets the landing apart in its own font scope, so the app screens keep Space Grotesk", async () => {
