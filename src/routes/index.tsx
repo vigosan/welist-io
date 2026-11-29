@@ -581,7 +581,10 @@ function BigCta() {
 
   function scrollToHero() {
     if (typeof window === "undefined") return;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
     const input = document.querySelector<HTMLInputElement>(
       '[data-testid="list-name-input"]'
     );

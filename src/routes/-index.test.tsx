@@ -458,6 +458,31 @@ describe("landing sections", () => {
     expect(closing).toHaveTextContent("9");
   });
 
+  it("jumps back to the name field without a smooth scroll when the visitor asks for reduced motion, so the page never glides against their setting", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as never;
+    try {
+      setupMocks();
+      renderPage();
+      (await screen.findByTestId("big-cta-primary")).click();
+      expect(window.scrollTo).toHaveBeenCalledWith({
+        top: 0,
+        behavior: "auto",
+      });
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("sends the closing button back to the name field, so one click starts a list", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
