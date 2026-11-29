@@ -40,7 +40,8 @@ function useFadeIn() {
       ([entry]) => {
         if (entry.isIntersecting) {
           el.style.opacity = "";
-          el.style.animation = "fadeInUp 0.6s ease-out both";
+          el.style.animation =
+            "fadeInUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) both";
           observer.disconnect();
         }
       },
@@ -346,7 +347,7 @@ function ProductPreview() {
               <button
                 type="button"
                 aria-label="Share"
-                className="inline-grid h-7 w-7 cursor-pointer place-items-center rounded-md border border-line bg-desk text-dim transition hover:border-dim hover:text-fg"
+                className="inline-grid h-7 w-7 cursor-pointer place-items-center rounded-md border border-line bg-desk text-dim transition-[border-color,color,scale] duration-150 ease-out hover:border-dim hover:text-fg active:scale-[0.97]"
               >
                 <svg
                   aria-hidden="true"
@@ -369,7 +370,7 @@ function ProductPreview() {
           </div>
 
           <Progress value={pct} className="mt-4 h-1.5" />
-          <div className="mt-2 flex justify-between font-mono text-[11px] text-dim">
+          <div className="mt-2 flex justify-between font-mono text-[11px] tabular-nums text-dim">
             <span>{t("home.previewCompletedShort", { done, total })}</span>
             <span className="font-medium text-fg">{pct}%</span>
           </div>
@@ -509,7 +510,7 @@ function HowItWorks() {
         {steps.map((s, i) => (
           <div
             key={s.num}
-            className="flex flex-col gap-4 bg-desk p-6 transition-colors duration-300 hover:bg-ground"
+            className="flex flex-col gap-4 bg-desk p-6 transition-colors duration-150 hover:bg-ground"
             data-testid={`step-${i + 1}`}
           >
             <div className="flex items-start justify-between">

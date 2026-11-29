@@ -103,7 +103,7 @@ export function LandingHeader() {
           data-testid="landing-burger"
           aria-label={t("nav.toggleMenu")}
           aria-expanded={open}
-          className="grid size-8 cursor-pointer place-items-center rounded-md text-dim transition-colors duration-150 hover:bg-bar hover:text-fg sm:hidden"
+          className="grid size-8 cursor-pointer place-items-center rounded-md text-dim transition-[background-color,color,scale] duration-150 ease-out hover:bg-bar hover:text-fg active:scale-[0.97] sm:hidden"
         >
           <svg
             width="16"
@@ -137,11 +137,11 @@ export function LandingHeader() {
             tabIndex={-1}
             aria-hidden="true"
             onClick={close}
-            className={`fixed inset-0 z-40 cursor-default bg-desk/40 backdrop-blur-sm transition-opacity duration-100 sm:hidden ${visible ? "opacity-100" : "opacity-0"}`}
+            className={`fixed inset-0 z-40 cursor-default bg-desk/40 backdrop-blur-sm transition-opacity sm:hidden reduced-transparency:bg-desk/85 reduced-transparency:backdrop-blur-none ${visible ? "opacity-100 duration-150" : "opacity-0 duration-100"}`}
           />
           <div
             data-testid="landing-mobile-menu"
-            className={`absolute inset-x-0 top-full z-50 mt-3 overflow-hidden rounded-xl border border-line bg-desk py-1 shadow-xl shadow-black/10 transition duration-100 ease-out sm:hidden ${visible ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
+            className={`absolute inset-x-0 top-full z-50 mt-3 origin-top-right overflow-hidden rounded-xl border border-line bg-desk py-1 shadow-xl shadow-black/10 transition-[opacity,translate,scale] ease-[cubic-bezier(0.23,1,0.32,1)] sm:hidden motion-reduce:translate-y-0 motion-reduce:scale-100 ${visible ? "translate-y-0 scale-100 opacity-100 duration-150" : "-translate-y-2 scale-[0.98] opacity-0 duration-100"}`}
           >
             {links.map((link) => (
               <Link
