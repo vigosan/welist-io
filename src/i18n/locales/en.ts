@@ -140,7 +140,7 @@ const en: Translations = {
     footLinkPrivacy: "Privacy",
     footLinkTerms: "Terms",
     footVersion: "v2.0 · beta",
-    footBy: "Made by",
+    footBy: "by",
   },
   list: {
     back: "← My lists",

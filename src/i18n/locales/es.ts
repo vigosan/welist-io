@@ -138,7 +138,7 @@ const es = {
     footLinkPrivacy: "Privacidad",
     footLinkTerms: "Términos",
     footVersion: "v2.0 · beta",
-    footBy: "Hecho por",
+    footBy: "por",
   },
   list: {
     back: "← Mis listas",

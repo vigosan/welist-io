@@ -235,6 +235,17 @@ describe("landing frame", () => {
     );
   });
 
+  it("credits the author as 'by Vicent Gozalbes' in English, matching the family footer word for word", async () => {
+    i18n.changeLanguage("en");
+    setupMocks();
+    renderPage();
+    const footer = await screen.findByTestId("landing-footer");
+    expect(
+      within(footer).getByRole("link", { name: "Vicent Gozalbes" })
+        .parentElement
+    ).toHaveTextContent(/^by Vicent Gozalbes$/);
+  });
+
   it("credits the author in the footer next to the legal links, as every site in the family does", async () => {
     setupMocks();
     renderPage();
@@ -242,7 +253,10 @@ describe("landing frame", () => {
     expect(
       within(footer).getByRole("link", { name: "Vicent Gozalbes" })
     ).toHaveAttribute("href", "https://vicent.io");
-    expect(footer).toHaveTextContent("Hecho por");
+    expect(
+      within(footer).getByRole("link", { name: "Vicent Gozalbes" })
+        .parentElement
+    ).toHaveTextContent(/^por Vicent Gozalbes$/);
     expect(within(footer).getByText("Privacidad")).toHaveAttribute(
       "href",
       "/privacy"
