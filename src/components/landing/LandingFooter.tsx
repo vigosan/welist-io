@@ -12,6 +12,7 @@ export function LandingFooter() {
     { to: "/help", label: t("help.nav") },
     { to: "/privacy", label: t("home.footLinkPrivacy") },
     { to: "/terms", label: t("home.footLinkTerms") },
+    { to: "/stats", label: t("siteStats.nav") },
   ];
   return (
     <footer

@@ -32,4 +32,5 @@ export const queryKeys = {
   duel: (listId: string, opponentId: string) =>
     ["duel", listId, opponentId] as const,
   stats: () => ["stats"] as const,
+  statsHistory: () => ["stats-history"] as const,
 };

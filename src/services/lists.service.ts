@@ -1,5 +1,6 @@
 import type { Item, List } from "@/db/schema";
 import { apiClient } from "@/lib/api-client";
+import type { StatsDay } from "@/lib/site-stats";
 
 export type ListPrice = {
   priceInCents: number;
@@ -216,6 +217,7 @@ export type AppStats = {
 
 export const statsService = {
   get: () => apiClient<AppStats>("/api/stats"),
+  history: () => apiClient<{ days: StatsDay[] }>("/api/stats/history"),
 };
 
 export const usersService = {

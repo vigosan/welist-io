@@ -494,6 +494,14 @@ export function useStats() {
   });
 }
 
+export function useStatsHistory() {
+  return useQuery({
+    queryKey: queryKeys.statsHistory(),
+    queryFn: () => statsService.history(),
+    staleTime: 5 * 60_000,
+  });
+}
+
 type FollowStatus = {
   isFollowing: boolean;
   followerCount: number;
