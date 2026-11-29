@@ -13,3 +13,6 @@ export const heading =
 
 export const rise =
   "transition-[opacity,translate] duration-300 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0";
+
+export const link =
+  "rounded font-medium text-fg underline-offset-4 hover:underline";

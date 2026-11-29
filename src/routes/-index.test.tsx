@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
 import { routeTree } from "@/routeTree.gen";
 
@@ -25,6 +25,7 @@ import {
   useCreateList,
   useExplore,
   useStats,
+  useStatsHistory,
   useUserDirectory,
 } from "@/hooks/useList";
 
@@ -68,6 +69,7 @@ function setupMocks(mutateFn = vi.fn()) {
     isLoading: false,
   } as never);
   vi.mocked(useStats).mockReturnValue({ data: undefined } as never);
+  vi.mocked(useStatsHistory).mockReturnValue({ data: undefined } as never);
   vi.mocked(useUserDirectory).mockReturnValue({
     data: undefined,
     fetchNextPage: vi.fn(),
@@ -322,6 +324,89 @@ describe("landing hero", () => {
     } finally {
       Element.prototype.getBoundingClientRect = original;
     }
+  });
+});
+
+describe("landing stats pill", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-29T12:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("shows the lists created and the last week's growth right under the create action, so visitors see welist is alive before they scroll", async () => {
+    setupMocks();
+    vi.mocked(useStats).mockReturnValue({
+      data: { lists: 1207, users: 342 },
+    } as never);
+    vi.mocked(useStatsHistory).mockReturnValue({
+      data: {
+        days: [
+          { date: "2026-10-05", lists: 1200 },
+          { date: "2026-11-27", lists: 7 },
+        ],
+      },
+    } as never);
+    renderPage();
+    const pill = await screen.findByTestId("hero-stats");
+    expect(within(pill).getByTestId("hero-stats-total")).toHaveTextContent(
+      "1.207"
+    );
+    expect(pill).toHaveTextContent("listas creadas");
+    expect(within(pill).getByTestId("hero-stats-week")).toHaveTextContent("+7");
+    expect(within(pill).getByTestId("hero-stats-link")).toHaveAttribute(
+      "href",
+      "/stats"
+    );
+    const create = screen.getByTestId("create-list-btn");
+    const preview = screen.getByTestId("product-preview");
+    expect(
+      create.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      pill.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it("keeps the total but drops the weekly delta when the history is unavailable, so it never claims growth it cannot show", async () => {
+    setupMocks();
+    vi.mocked(useStats).mockReturnValue({
+      data: { lists: 31, users: 9 },
+    } as never);
+    renderPage();
+    const pill = await screen.findByTestId("hero-stats");
+    expect(within(pill).getByTestId("hero-stats-total")).toHaveTextContent(
+      "31"
+    );
+    expect(within(pill).queryByTestId("hero-stats-week")).toBeNull();
+  });
+
+  it("hides the pill when the stats API fails, so the hero never shows invented or empty numbers", async () => {
+    setupMocks();
+    vi.mocked(useStats).mockReturnValue({
+      data: undefined,
+      isError: true,
+    } as never);
+    renderPage();
+    await screen.findByTestId("create-list-btn");
+    expect(screen.queryByTestId("hero-stats")).not.toBeInTheDocument();
+  });
+
+  it("reads in English with English number grouping, like the rest of the page", async () => {
+    i18n.changeLanguage("en");
+    setupMocks();
+    vi.mocked(useStats).mockReturnValue({
+      data: { lists: 1207, users: 342 },
+    } as never);
+    renderPage();
+    const pill = await screen.findByTestId("hero-stats");
+    expect(pill).toHaveTextContent("1,207 lists created");
+    expect(within(pill).getByTestId("hero-stats-link")).toHaveTextContent(
+      "Stats"
+    );
   });
 });
 

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { HeroStats } from "@/components/landing/HeroStats";
 import { LandingPage } from "@/components/landing/LandingPage";
 import { button, heading, outline, rise } from "@/components/landing/styles";
 import { Skeleton } from "@/components/Skeleton";
@@ -415,6 +416,7 @@ function Hero() {
       >
         <CreateForm />
         <MetaRow />
+        <HeroStats />
       </div>
       <div className={`${rise} delay-180`}>
         <ProofAvatars />
