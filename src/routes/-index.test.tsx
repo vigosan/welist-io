@@ -235,6 +235,21 @@ describe("landing frame", () => {
     );
   });
 
+  it("links the public repository from the footer after Stats, as the family footer does for open-source sites", async () => {
+    setupMocks();
+    renderPage();
+    const footer = await screen.findByTestId("landing-footer");
+    const github = within(footer).getByRole("link", { name: "GitHub" });
+    expect(github).toHaveAttribute(
+      "href",
+      "https://github.com/vigosan/welist-io"
+    );
+    const stats = within(footer).getByRole("link", { name: "Estadísticas" });
+    expect(
+      stats.compareDocumentPosition(github) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it("credits the author as 'by Vicent Gozalbes' in English, matching the family footer word for word", async () => {
     i18n.changeLanguage("en");
     setupMocks();

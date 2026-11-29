@@ -25,6 +25,9 @@ export function LandingFooter() {
             {link.label}
           </Link>
         ))}
+        <a href="https://github.com/vigosan/welist-io" className={quiet}>
+          GitHub
+        </a>
         <span className="sm:ml-auto">
           {t("home.footBy")}{" "}
           <a href="https://vicent.io" className={quiet}>
