@@ -1628,6 +1628,17 @@ app.get("/stats", async (c) => {
   });
 });
 
+app.get("/stats/history", async (c) => {
+  const day = sql`to_char(${lists.createdAt} at time zone 'UTC', 'YYYY-MM-DD')`;
+  const days = await db
+    .select({ date: sql<string>`${day}`, lists: sql<number>`count(*)::int` })
+    .from(lists)
+    .where(eq(lists.public, true))
+    .groupBy(day)
+    .orderBy(day);
+  return c.json({ days });
+});
+
 const USERS_PAGE_SIZE = 20;
 
 app.get("/users", async (c) => {

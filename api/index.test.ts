@@ -2413,6 +2413,36 @@ describe("GET /api/admin/stats", () => {
   });
 });
 
+describe("GET /api/stats/history", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns public lists created per day, so the stats page can chart growth from the same lists the landing counts", async () => {
+    const chain = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      groupBy: vi.fn().mockReturnThis(),
+      orderBy: vi.fn().mockResolvedValue([
+        { date: "2026-11-01", lists: 2 },
+        { date: "2026-11-03", lists: 1 },
+      ]),
+    };
+    mockDb.select.mockReturnValue(chain);
+
+    const res = await app.request("/api/stats/history");
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      days: [
+        { date: "2026-11-01", lists: 2 },
+        { date: "2026-11-03", lists: 1 },
+      ],
+    });
+    expect(chain.where).toHaveBeenCalled();
+  });
+});
+
 describe("GET /api/users", () => {
   beforeEach(() => {
     vi.clearAllMocks();
