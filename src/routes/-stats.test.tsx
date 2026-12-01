@@ -70,7 +70,6 @@ describe("stats page", () => {
   it("shows the lists and people totals with the recent growth, so anyone can check how welist is doing", async () => {
     setup();
     expect(await screen.findByTestId("stats-total")).toHaveTextContent("1.207");
-    expect(screen.getByTestId("stats-lists")).toHaveTextContent("1.207");
     expect(screen.getByTestId("stats-people")).toHaveTextContent("342");
     expect(screen.getByTestId("stats-week")).toHaveTextContent("+3");
     expect(screen.getByTestId("stats-month")).toHaveTextContent("+7");
@@ -80,6 +79,19 @@ describe("stats page", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Estadísticas" })
     ).toBeInTheDocument();
+  });
+
+  it("names what the big number counts right above it, so nobody reads the lists figure as people or visits", async () => {
+    setup();
+    const label = await screen.findByTestId("stats-total-label");
+    expect(label).toHaveTextContent(
+      "Listas públicas creadas desde el 5 de octubre"
+    );
+    expect(
+      label.compareDocumentPosition(screen.getByTestId("stats-total")) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(screen.queryByTestId("stats-lists")).not.toBeInTheDocument();
   });
 
   it("keeps the totals when the history fails, so a partial outage still shows real numbers", async () => {

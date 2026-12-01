@@ -156,23 +156,18 @@ function StatsView({
   return (
     <>
       <section className="flex flex-col gap-3">
+        <p data-testid="stats-total-label" className="text-pretty">
+          {days?.[0]
+            ? t("siteStats.total", { date: format.day(days[0].date) })
+            : t("siteStats.totalNoDate")}
+        </p>
         <p
           data-testid="stats-total"
           className="text-6xl font-semibold tracking-tight tabular-nums text-fg sm:text-7xl"
         >
           {format.number(stats.lists)}
         </p>
-        <p>
-          {days?.[0]
-            ? t("siteStats.total", { date: format.day(days[0].date) })
-            : t("siteStats.totalNoDate")}
-        </p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Figure
-            value={format.number(stats.lists)}
-            label={t("siteStats.lists")}
-            testid="stats-lists"
-          />
           <Figure
             value={format.number(stats.users)}
             label={t("siteStats.people")}
