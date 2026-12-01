@@ -98,28 +98,6 @@ function WeeklyBars({
   );
 }
 
-function Figure({
-  value,
-  label,
-  testid,
-}: {
-  value: string;
-  label: string;
-  testid: string;
-}) {
-  return (
-    <div className="flex flex-col gap-0.5 border-t border-line pt-3">
-      <span
-        data-testid={testid}
-        className="text-2xl font-semibold tabular-nums text-fg"
-      >
-        {value}
-      </span>
-      <span className="text-sm">{label}</span>
-    </div>
-  );
-}
-
 function Delta({
   value,
   label,
@@ -167,13 +145,6 @@ function StatsView({
         >
           {format.number(stats.lists)}
         </p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Figure
-            value={format.number(stats.users)}
-            label={t("siteStats.people")}
-            testid="stats-people"
-          />
-        </div>
         {days && (
           <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
             <Delta
@@ -202,6 +173,19 @@ function StatsView({
           />
         </article>
       )}
+
+      <p
+        data-testid="stats-people-figure"
+        className="flex flex-wrap items-baseline gap-x-2"
+      >
+        <span
+          data-testid="stats-people"
+          className="text-3xl font-semibold tracking-tight tabular-nums text-fg"
+        >
+          {format.number(stats.users)}
+        </span>{" "}
+        <span className="text-sm">{t("siteStats.people")}</span>
+      </p>
 
       <article className="flex flex-col gap-6">
         <h2 className={heading}>{t("siteStats.howTitle")}</h2>

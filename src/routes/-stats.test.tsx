@@ -94,6 +94,21 @@ describe("stats page", () => {
     expect(screen.queryByTestId("stats-lists")).not.toBeInTheDocument();
   });
 
+  it("shows the people on welist as a second figure after the lists chart, so the page leads with lists and people never read as the headline", async () => {
+    setup();
+    const people = await screen.findByTestId("stats-people-figure");
+    expect(people).toHaveTextContent("342 personas en welist");
+    expect(
+      screen.getByTestId("stats-weekly").compareDocumentPosition(people) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it("still shows the people figure when the history fails, since it doesn't depend on it", async () => {
+    setup({ days: { data: undefined, isError: true } });
+    expect(await screen.findByTestId("stats-people")).toHaveTextContent("342");
+  });
+
   it("keeps the totals when the history fails, so a partial outage still shows real numbers", async () => {
     setup({ days: { data: undefined, isError: true } });
     expect(await screen.findByTestId("stats-total")).toHaveTextContent("1.207");
