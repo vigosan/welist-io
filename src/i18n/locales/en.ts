@@ -575,8 +575,8 @@ const en: Translations = {
     how2: "People are registered accounts. Sign-up dates aren't stored, so only the total is shown.",
     how3: "Weeks start on Monday and dates are in UTC.",
     error: "The stats can't be loaded right now. Try again in a while.",
-    pillLists_one: "list created",
-    pillLists_other: "lists created",
+    pillLists_one: "public list created",
+    pillLists_other: "public lists created",
   },
   hallOfFame: {
     title: "Hall of Fame",

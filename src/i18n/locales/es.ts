@@ -575,8 +575,8 @@ const es = {
     how3: "Las semanas empiezan en lunes y las fechas van en UTC.",
     error:
       "Ahora mismo no se pueden cargar las estadísticas. Vuelve a intentarlo en un rato.",
-    pillLists_one: "lista creada",
-    pillLists_other: "listas creadas",
+    pillLists_one: "lista pública creada",
+    pillLists_other: "listas públicas creadas",
   },
   hallOfFame: {
     title: "Hall of Fame",

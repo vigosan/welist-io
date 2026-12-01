@@ -374,7 +374,7 @@ describe("landing stats pill", () => {
     vi.useRealTimers();
   });
 
-  it("shows the lists created and the last week's growth right under the create action, so visitors see welist is alive before they scroll", async () => {
+  it("shows the public lists created and the last week's growth right under the create action, so visitors see welist is alive before they scroll", async () => {
     setupMocks();
     vi.mocked(useStats).mockReturnValue({
       data: { lists: 1207, users: 342 },
@@ -392,7 +392,7 @@ describe("landing stats pill", () => {
     expect(within(pill).getByTestId("hero-stats-total")).toHaveTextContent(
       "1.207"
     );
-    expect(pill).toHaveTextContent("listas creadas");
+    expect(pill).toHaveTextContent("listas públicas creadas");
     expect(within(pill).getByTestId("hero-stats-week")).toHaveTextContent("+7");
     expect(within(pill).getByTestId("hero-stats-link")).toHaveAttribute(
       "href",
@@ -421,6 +421,16 @@ describe("landing stats pill", () => {
     expect(within(pill).queryByTestId("hero-stats-week")).toBeNull();
   });
 
+  it("uses the same words as the stats page's hero label, singular for one list, so the pill and the page count the same thing", async () => {
+    setupMocks();
+    vi.mocked(useStats).mockReturnValue({
+      data: { lists: 1, users: 1 },
+    } as never);
+    renderPage();
+    const pill = await screen.findByTestId("hero-stats");
+    expect(pill).toHaveTextContent("1 lista pública creada");
+  });
+
   it("hides the pill when the stats API fails, so the hero never shows invented or empty numbers", async () => {
     setupMocks();
     vi.mocked(useStats).mockReturnValue({
@@ -440,7 +450,7 @@ describe("landing stats pill", () => {
     } as never);
     renderPage();
     const pill = await screen.findByTestId("hero-stats");
-    expect(pill).toHaveTextContent("1,207 lists created");
+    expect(pill).toHaveTextContent("1,207 public lists created");
     expect(within(pill).getByTestId("hero-stats-link")).toHaveTextContent(
       "Stats"
     );
