@@ -104,6 +104,27 @@ describe("stats page", () => {
     ).toBeTruthy();
   });
 
+  it("says person, not people, when only one account exists, so the figure reads as a sentence and not a bug", async () => {
+    setup({ stats: { data: { lists: 3, users: 1 }, isError: false } });
+    expect(await screen.findByTestId("stats-people-figure")).toHaveTextContent(
+      "1 persona en welist"
+    );
+  });
+
+  it("says person in English too when only one account exists", async () => {
+    i18n.changeLanguage("en");
+    setup({ stats: { data: { lists: 3, users: 1 }, isError: false } });
+    expect(await screen.findByTestId("stats-people-figure")).toHaveTextContent(
+      "1 person on welist"
+    );
+  });
+
+  it("hides the people figure when there are no accounts, so the page never headlines an empty zero", async () => {
+    setup({ stats: { data: { lists: 3, users: 0 }, isError: false } });
+    expect(await screen.findByTestId("stats-total")).toBeInTheDocument();
+    expect(screen.queryByTestId("stats-people-figure")).not.toBeInTheDocument();
+  });
+
   it("still shows the people figure when the history fails, since it doesn't depend on it", async () => {
     setup({ days: { data: undefined, isError: true } });
     expect(await screen.findByTestId("stats-people")).toHaveTextContent("342");

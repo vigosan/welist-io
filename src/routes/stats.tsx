@@ -174,18 +174,22 @@ function StatsView({
         </article>
       )}
 
-      <p
-        data-testid="stats-people-figure"
-        className="flex flex-wrap items-baseline gap-x-2"
-      >
-        <span
-          data-testid="stats-people"
-          className="text-3xl font-semibold tracking-tight tabular-nums text-fg"
+      {stats.users > 0 && (
+        <p
+          data-testid="stats-people-figure"
+          className="flex flex-wrap items-baseline gap-x-2"
         >
-          {format.number(stats.users)}
-        </span>{" "}
-        <span className="text-sm">{t("siteStats.people")}</span>
-      </p>
+          <span
+            data-testid="stats-people"
+            className="text-3xl font-semibold tracking-tight tabular-nums text-fg"
+          >
+            {format.number(stats.users)}
+          </span>{" "}
+          <span className="text-sm">
+            {t("siteStats.people", { count: stats.users })}
+          </span>
+        </p>
+      )}
 
       <article className="flex flex-col gap-6">
         <h2 className={heading}>{t("siteStats.howTitle")}</h2>
