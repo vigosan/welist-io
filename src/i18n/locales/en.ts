@@ -571,6 +571,8 @@ const en: Translations = {
     lastWeek: "in the last 7 days",
     lastMonth: "in the last 30 days",
     weeklyTitle: "Lists created per week",
+    partialWeek: "Partial week",
+    partialWeekTitle: "partial week",
     howTitle: "How it's counted",
     how1: "Only public lists count: private lists never show up in any number.",
     how2: "People are registered accounts. Sign-up dates aren't stored, so only the total is shown.",

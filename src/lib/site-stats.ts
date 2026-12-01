@@ -33,6 +33,9 @@ export function growth(
   );
 }
 
+export const partialWeek = (week: string, first: string, last: string) =>
+  week < first || shift(week, 6) > last;
+
 export function weekly(days: StatsDay[], now: string): StatsWeek[] {
   if (days.length === 0) return [];
   const weeks: StatsWeek[] = [];

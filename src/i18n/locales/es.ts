@@ -570,6 +570,8 @@ const es = {
     lastWeek: "en los últimos 7 días",
     lastMonth: "en los últimos 30 días",
     weeklyTitle: "Listas creadas por semana",
+    partialWeek: "Semana incompleta",
+    partialWeekTitle: "semana incompleta",
     howTitle: "Cómo se cuenta",
     how1: "Solo cuentan las listas públicas: las privadas no aparecen en ninguna cifra.",
     how2: "Personas son las cuentas registradas. La fecha de alta no se guarda, así que solo se muestra el total.",

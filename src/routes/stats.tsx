@@ -6,6 +6,7 @@ import { useStats, useStatsHistory } from "@/hooks/useList";
 import { useLanguage, useTranslation } from "@/i18n/service";
 import {
   createdInLast,
+  partialWeek,
   type StatsDay,
   type StatsWeek,
   today,
@@ -40,10 +41,14 @@ function WeeklyBars({
   weeks,
   label,
   format,
+  partial,
+  partialLabel,
 }: {
   weeks: StatsWeek[];
   label: string;
   format: Format;
+  partial: (week: string) => boolean;
+  partialLabel: string;
 }) {
   const max = niceMax(Math.max(...weeks.map((w) => w.lists)));
   const band = (W - LEFT - RIGHT) / weeks.length;
@@ -72,15 +77,22 @@ function WeeklyBars({
       ))}
       {weeks.map((w, i) => (
         <g key={w.week}>
-          <rect
-            x={LEFT + i * band + band * 0.15}
-            y={y(w.lists)}
-            width={band * 0.7}
-            height={y(0) - y(w.lists)}
-            className="fill-fg"
+          <g
+            data-partial={partial(w.week) || undefined}
+            className={partial(w.week) ? "opacity-40" : undefined}
           >
-            <title>{`${format.day(w.week)}: ${format.number(w.lists)}`}</title>
-          </rect>
+            <rect
+              x={LEFT + i * band + band * 0.15}
+              y={y(w.lists)}
+              width={band * 0.7}
+              height={y(0) - y(w.lists)}
+              className="fill-fg"
+            >
+              <title>
+                {`${format.day(w.week)}: ${format.number(w.lists)}${partial(w.week) ? ` · ${partialLabel}` : ""}`}
+              </title>
+            </rect>
+          </g>
           {(i === 0 ||
             w.week.slice(0, 7) !== weeks[i - 1].week.slice(0, 7)) && (
             <text
@@ -131,6 +143,8 @@ function StatsView({
   const format = formatter(language);
   const now = today();
   const weeks = days ? weekly(days, now) : [];
+  const partial = (week: string) =>
+    days?.[0] ? partialWeek(week, days[0].date, now) : false;
   return (
     <>
       <section className="flex flex-col gap-3">
@@ -170,7 +184,21 @@ function StatsView({
             weeks={weeks}
             label={t("siteStats.weeklyTitle")}
             format={format}
+            partial={partial}
+            partialLabel={t("siteStats.partialWeekTitle")}
           />
+          {weeks.some((w) => partial(w.week)) && (
+            <p
+              data-testid="stats-weekly-partial"
+              className="flex items-center gap-2 text-sm"
+            >
+              <span
+                aria-hidden="true"
+                className="size-2.5 rounded-sm bg-fg opacity-40"
+              />
+              {t("siteStats.partialWeek")}
+            </p>
+          )}
         </article>
       )}
 

@@ -130,6 +130,53 @@ describe("stats page", () => {
     expect(await screen.findByTestId("stats-people")).toHaveTextContent("342");
   });
 
+  it("dims the first week when counting started mid-week and says so, so a short first bar never reads as a drop", async () => {
+    setup({
+      days: {
+        data: {
+          days: [
+            { date: "2026-10-07", lists: 2 },
+            { date: "2026-11-27", lists: 3 },
+          ],
+        },
+        isError: false,
+      },
+    });
+    const chart = await screen.findByTestId("stats-weekly");
+    const partial = chart.querySelectorAll('[data-partial="true"]');
+    expect(partial).toHaveLength(1);
+    expect(partial[0].querySelector("title")).toHaveTextContent(
+      "semana incompleta"
+    );
+    expect(within(chart).getByTestId("stats-weekly-partial")).toHaveTextContent(
+      "Semana incompleta"
+    );
+  });
+
+  it("dims the current unfinished week, so this week's bar never reads as a drop before the week ends", async () => {
+    vi.setSystemTime(new Date("2026-11-26T12:00:00Z"));
+    i18n.changeLanguage("en");
+    setup();
+    const chart = await screen.findByTestId("stats-weekly");
+    const partial = chart.querySelectorAll('[data-partial="true"]');
+    expect(partial).toHaveLength(1);
+    expect(partial[0].querySelector("title")).toHaveTextContent(
+      "· partial week"
+    );
+    expect(within(chart).getByTestId("stats-weekly-partial")).toHaveTextContent(
+      "Partial week"
+    );
+  });
+
+  it("leaves every bar and the legend plain when all weeks are complete, so the note only appears when it explains something", async () => {
+    setup();
+    const chart = await screen.findByTestId("stats-weekly");
+    expect(chart.querySelectorAll('[data-partial="true"]')).toHaveLength(0);
+    expect(
+      within(chart).queryByTestId("stats-weekly-partial")
+    ).not.toBeInTheDocument();
+  });
+
   it("keeps the totals when the history fails, so a partial outage still shows real numbers", async () => {
     setup({ days: { data: undefined, isError: true } });
     expect(await screen.findByTestId("stats-total")).toHaveTextContent("1.207");
