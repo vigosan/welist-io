@@ -374,7 +374,7 @@ describe("landing stats pill", () => {
     vi.useRealTimers();
   });
 
-  it("shows the public lists created and the last week's growth right under the create action, so visitors see welist is alive before they scroll", async () => {
+  it("shows the public lists created right under the create action, so visitors see welist is alive before they scroll", async () => {
     setupMocks();
     vi.mocked(useStats).mockReturnValue({
       data: { lists: 1207, users: 342 },
@@ -393,7 +393,8 @@ describe("landing stats pill", () => {
       "1.207"
     );
     expect(pill).toHaveTextContent("listas públicas creadas");
-    expect(within(pill).getByTestId("hero-stats-week")).toHaveTextContent("+7");
+    expect(within(pill).queryByTestId("hero-stats-week")).toBeNull();
+    expect(pill.querySelector("svg")).toBeNull();
     expect(within(pill).getByTestId("hero-stats-link")).toHaveAttribute(
       "href",
       "/stats"
@@ -408,17 +409,16 @@ describe("landing stats pill", () => {
     ).toBeTruthy();
   });
 
-  it("keeps the total but drops the weekly delta when the history is unavailable, so it never claims growth it cannot show", async () => {
+  it("shows only the total and the stats link, without a weekly figure or sparkline, so the home stays as plain as the rest of the family and skips the history request", async () => {
     setupMocks();
     vi.mocked(useStats).mockReturnValue({
       data: { lists: 31, users: 9 },
     } as never);
     renderPage();
     const pill = await screen.findByTestId("hero-stats");
-    expect(within(pill).getByTestId("hero-stats-total")).toHaveTextContent(
-      "31"
-    );
-    expect(within(pill).queryByTestId("hero-stats-week")).toBeNull();
+    expect(pill).toHaveTextContent("31 listas públicas creadas");
+    expect(pill.querySelector("svg")).toBeNull();
+    expect(useStatsHistory).not.toHaveBeenCalled();
   });
 
   it("uses the same words as the stats page's hero label, singular for one list, so the pill and the page count the same thing", async () => {

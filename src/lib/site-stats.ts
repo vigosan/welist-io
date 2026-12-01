@@ -21,18 +21,6 @@ export function createdInLast(days: StatsDay[], n: number, now: string) {
   return sumAfter(days, shift(now, -n)) - sumAfter(days, now);
 }
 
-export function growth(
-  days: StatsDay[],
-  total: number,
-  n: number,
-  now: string
-) {
-  return Array.from(
-    { length: n },
-    (_, i) => total - sumAfter(days, shift(now, i - n + 1))
-  );
-}
-
 export const partialWeek = (week: string, first: string, last: string) =>
   week < first || shift(week, 6) > last;
 

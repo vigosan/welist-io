@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createdInLast, growth, weekly } from "./site-stats";
+import { createdInLast, weekly } from "./site-stats";
 
 const days = [
   { date: "2026-11-02", lists: 3 },
@@ -16,17 +16,6 @@ describe("createdInLast", () => {
 
   it("is zero when nothing was created in the window, so the pill can hide the delta instead of claiming growth", () => {
     expect(createdInLast(days, 7, "2026-12-20")).toBe(0);
-  });
-});
-
-describe("growth", () => {
-  it("returns the running total for every day of the window, ending at the current total, so the sparkline climbs to the real count", () => {
-    const series = growth(days, 10, 4, "2026-11-29");
-    expect(series).toEqual([6, 6, 6, 10]);
-  });
-
-  it("starts from the lists created before the window, so a quiet month is a flat line rather than a drop to zero", () => {
-    expect(growth(days, 10, 3, "2026-11-10")).toEqual([3, 3, 3]);
   });
 });
 
